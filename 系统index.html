@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智仿星伴 - AI赋能的无人机精准作业虚拟仿真实训系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #45a049;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --text: #333;
+            --text-light: #666;
+            --bg: #f5f7fa;
+            --card-bg: white;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            height: 95vh;
+        }
+
+        /* 左侧主内容区 */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--text);
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        /* 实训模块网格 */
+        .training-modules {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            flex: 1;
+        }
+
+        .module-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.2);
+        }
+
+        .module-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .module-card h3 {
+            color: var(--text);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .module-card p {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-light);
+            align-self: flex-start;
+        }
+
+        /* 右侧聊天面板 */
+        .chat-panel {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .chat-header h3 {
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            background: #f1f8ff;
+            border: 1px solid #e3f2fd;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .ai-avatar {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .quick-questions {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .quick-questions h4 {
+            color: var(--text-light);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-btn {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .quick-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-area input:focus {
+            border-color: var(--primary);
+        }
+
+        .input-area button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .input-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px 20px;
+            color: var(--text-light);
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        .demo-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px 15px;
+            margin: 10px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #856404;
+            text-align: center;
+        }
+
+        /* 模拟仿真界面 */
+        .simulation-view {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+
+        .simulation-view h3 {
+            color: var(--text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sim-canvas {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .drone {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 2s ease;
+        }
+
+        .drone::after {
+            content: '✈️';
+            position: absolute;
+            top: -5px;
+            left: 5px;
+            font-size: 20px;
+        }
+
+        .field {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(90deg, #8BC34A, #4CAF50);
+        }
+
+        .sim-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .sim-btn {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .sim-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .training-modules {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-panel {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧主内容区 -->
+        <div class="main-content">
+            <div class="header">
+                <h1>🤖 智仿星伴 - AI无人机实训系统</h1>
+                <p>人工智能赋能的农用无人机精准作业虚拟仿真实训平台</p>
+            </div>
+
+            <!-- 实训模块网格 -->
+            <div class="training-modules">
+                <div class="module-card" onclick="activateModule('planning')">
+                    <div class="module-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <h3>航线规划实训</h3>
+                    <p>学习不同地形条件下的无人机航线规划策略，掌握效率优化技巧</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 75%"></div>
+                    </div>
+                    <div class="progress-text">完成度: 75%</div>
+                </div>
+
+                <div class="module-card" onclick="activateModule('parameters')">
+                    <div class="module-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <h3>飞行参数设置</h3>
+                    <p>掌握飞行高度、速度、雾滴参数等关键设置，适应不同作业场景</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 60%"></div>
+                    </div>
+                    <div class="progress-text">完成度: 60%</div>
+                </div>
+
+                <div class="module-card" onclick="activateModule('disease')">
+                    <div class="module-icon">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h3>病虫害智能识别</h3>
+                    <p>学习常见农作物病虫害的识别特征和无人机防治方案</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 45%"></div>
+                    </div>
+                    <div class="progress-text">完成度: 45%</div>
+                </div>
+
+                <div class="module-card" onclick="activateModule('troubleshoot')">
+                    <div class="module-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3>故障排查与应急</h3>
+                    <p>掌握无人机常见故障的诊断方法和紧急情况处置流程</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 30%"></div>
+                    </div>
+                    <div class="progress-text">完成度: 30%</div>
+                </div>
+            </div>
+
+            <!-- 模拟仿真界面 -->
+            <div class="simulation-view">
+                <h3><i class="fas fa-gamepad"></i> 虚拟仿真实训</h3>
+                <div class="sim-canvas">
+                    <div class="drone" id="drone"></div>
+                    <div class="field"></div>
+                </div>
+                <div class="sim-controls">
+                    <button class="sim-btn" onclick="takeoff()">起飞</button>
+                    <button class="sim-btn" onclick="planRoute()">规划航线</button>
+                    <button class="sim-btn" onclick="spray()">模拟喷洒</button>
+                    <button class="sim-btn" onclick="land()">降落</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧AI对话面板 -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <h3><i class="fas fa-robot"></i> AI学伴助手</h3>
+            </div>
+
+            <div class="demo-notice">
+                💡 深度交互演示系统 - 点击模块或按钮体验AI智能指导
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai-message">
+                    <span class="ai-avatar">AI</span>
+                    您好！我是您的AI学伴助手🤖<br><br>
+                    🎯 我可以为您提供：<br>
+                    • 航线规划专业指导<br>
+                    • 飞行参数优化建议<br>
+                    • 病虫害识别与防治<br>
+                    • 故障排查应急方案<br><br>
+                    请点击左侧实训模块开始学习！
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span class="ai-avatar">AI</span> 
+                <span class="typing-dots">思考中</span>
+            </div>
+
+            <div class="quick-questions">
+                <h4>🚀 快捷提问：</h4>
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="askQuickQuestion('飞行高度')">飞行高度</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('航线规划')">航线规划</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('病虫害')">病害识别</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('故障排查')">故障排查</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('参数设置')">参数优化</button>
+                    <button class="quick-btn" onclick="askQuickQuestion('变量施药')">精准农业</button>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="userInput" placeholder="向AI学伴提问..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()" id="sendBtn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 智能知识库 - 基于真实教学场景
+        const knowledgeBase = {
+            // 航线规划类
+            '航线规划': {
+                question: '梯形田块怎么规划航线最省时？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+🎯 **推荐"分段规划法"！**
+
+📐 **操作步骤：**
+1. 将梯形田块分割为矩形 + 两个三角形区域
+2. 矩形部分采用标准"弓"字形航线
+3. 三角形区域采用斜向补充航线
+4. 设置25%航向重叠率确保边界覆盖
+
+⚡ **效率优化：**
+• 比传统方法节省30%作业时间
+• 减少重复飞行路径
+• 优化电池续航分配
+
+💡 **虚拟实训建议：**
+在仿真系统中尝试不同分割方案，观察总航程变化！`
+            },
+
+            // 飞行参数类
+            '飞行高度': {
+                question: '无人机最佳飞行高度是多少？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+🌾 **作物类型决定高度：**
+• 矮秆作物（蔬菜、茶叶）：2-2.5米
+• 高秆作物（玉米、果树）：2.5-3.5米
+• 果树园林：3-4米
+
+💨 **环境因素调整：**
+• 风速＜3级：正常高度
+• 风速3-4级：降低0.5米
+• 有障碍物：升高确保安全
+
+🔬 **原理深度：**
+飞行高度影响雾滴飘移和沉积均匀性，需要在效果和安全间平衡！
+
+🎯 **实训任务：** 在虚拟仿真中测试不同高度对雾滴覆盖的影响`
+            },
+
+            // 病虫害识别类
+            '病虫害': {
+                question: '水稻叶片有黄斑是什么病害？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+🔍 **可能是稻瘟病！**
+
+🟡 **识别特征：**
+• 症状：梭形黄斑，边缘褐色
+• 发展：严重时叶片枯死
+• 流行：高温高湿环境易发
+
+💊 **防治方案：**
+• 药剂：三环唑或稻瘟灵
+• 时机：发病初期及时防治
+• 方法：无人机均匀喷洒
+
+🚁 **飞行参数建议：**
+• 高度：2.5米
+• 速度：3.5m/s
+• 雾滴：150微米
+
+⚠️ **专业提示：** 清晨露水时施药效果最佳！`
+            },
+
+            // 故障排查类
+            '故障排查': {
+                question: '飞行中GPS信号丢失怎么办？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+🆘 **安全第一！应急预案：**
+
+🚨 **立即执行：**
+1. 保持镇定，切换至姿态模式
+2. 观察风向，操控向开阔地飞行
+3. 逐步降低高度准备迫降
+4. 如无法控制立即执行紧急停机
+
+🎯 **操作技巧：**
+• 姿态模式下需要手动操控
+• 优先选择无人群、无建筑物区域
+• 保持视线范围内飞行
+
+🔧 **预防措施：**
+• 飞行前检查GPS卫星数量（≥8颗）
+• 避开高压线、信号塔等干扰源
+• 设置安全返航高度和路径`
+            },
+
+            // 参数设置类
+            '参数设置': {
+                question: '如何优化无人机飞行参数？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+⚡ **多参数协同优化：**
+
+🎯 **速度优化：**
+• 推荐：3.5-4m/s
+• 太慢(＜2.5m/s)：效率低
+• 太快(＞5m/s)：覆盖不均
+
+🌫️ **雾滴参数：**
+• 细雾滴(100-150μm)：适合叶面病害
+• 粗雾滴(200-300μm)：适合土壤处理
+• 中雾滴(150-200μm)：通用型
+
+💧 **流量控制：**
+• 根据作物密度调整
+• 参考亩用药量计算
+
+🔬 **深度原理：** 参数设置本质是平衡沉积、飘移和效率的权衡过程！`
+            },
+
+            // 精准农业类
+            '变量施药': {
+                question: '变量施药技术原理是什么？',
+                answer: `🤖 **智仿星伴AI助教**：
+
+🎯 **精准农业的核心技术！**
+
+💡 **基本原理：**
+• 通过多光谱遥感识别病虫害严重程度
+• 生成"处方图"指导无人机按需施药
+• 虫害严重区域多喷，轻微区域少喷
+
+📊 **技术优势：**
+• 节省农药30-50%
+• 减少环境污染
+• 提高防治效果
+
+🚁 **实施流程：**
+1. 遥感监测获取田间数据
+2. AI分析生成处方图
+3. 无人机按图执行变量作业
+4. 效果评估与优化
+
+🔮 **未来趋势：** 结合AI实现实时感知和决策的智能施药！`
+            }
+        };
+
+        // DOM元素
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const drone = document.getElementById('drone');
+
+        // 当前激活的模块
+        let activeModule = null;
+
+        // 发送消息函数
+        async function sendMessage() {
+            const question = userInput.value.trim();
+            if (!question) return;
+            
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+            
+            addMessage('user', question);
+            userInput.value = '';
+            
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            setTimeout(() => {
+                const aiResponse = findBestAnswer(question);
+                typingIndicator.style.display = 'none';
+                addMessage('ai', aiResponse);
+                
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }, 1500);
+        }
+
+        // 智能匹配答案
+        function findBestAnswer(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            for (const [keyword, data] of Object.entries(knowledgeBase)) {
+                if (lowerQuestion.includes(keyword.toLowerCase()) || 
+                    lowerQuestion.includes(data.question.toLowerCase())) {
+                    return data.answer;
+                }
+            }
+            
+            return `🤖 **智仿星伴AI助教**：
+
+💡 您的问题很有价值！
+
+虽然这个问题超出了当前演示范围，但在真实的AI教学系统中，我会：
+
+🔍 **分析问题背景和需求**
+📚 **结合无人机原理和农业知识**
+🎯 **提供专业的解决方案**
+💪 **建议在虚拟仿真中实践验证**
+
+试试点击上方的快捷提问按钮，体验更完整的功能！`;
+        }
+
+        // 模块激活函数
+        function activateModule(module) {
+            activeModule = module;
+            const modules = {
+                'planning': '航线规划实训',
+                'parameters': '飞行参数设置', 
+                'disease': '病虫害智能识别',
+                'troubleshoot': '故障排查与应急'
+            };
+            
+            const moduleIntro = {
+                'planning': `🎯 **${modules[module]}模块已激活！**
+
+我现在可以为您提供专业的航线规划指导：
+
+• 不同地形航线设计
+• 效率优化技巧
+• 安全边界设置
+• 电池续航计算
+
+有什么具体问题吗？`,
+                'parameters': `🎯 **${modules[module]}模块已激活！**
+
+我可以指导您优化飞行参数：
+
+• 高度、速度、雾滴参数
+• 环境因素调整
+• 作物适应性设置
+• 作业效率提升
+
+请随时提问！`,
+                'disease': `🎯 **${modules[module]}模块已激活！**
+
+我可以协助您识别和防治病虫害：
+
+• 病害症状识别
+• 虫害特征分析
+• 药剂选择建议
+• 飞行参数配置
+
+遇到什么病虫害问题？`,
+                'troubleshoot': `🎯 **${modules[module]}模块已激活！**
+
+我可以指导故障排查：
+
+• 常见故障诊断
+• 应急处理流程
+• 预防维护建议
+• 安全操作规程
+
+有什么故障现象？`
+            };
+            
+            addMessage('ai', moduleIntro[module]);
+        }
+
+        // 快捷提问
+        function askQuickQuestion(type) {
+            if (knowledgeBase[type]) {
+                userInput.value = knowledgeBase[type].question;
+                sendMessage();
+            }
+        }
+
+        // 添加消息到聊天窗口
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}-message`;
+            
+            if (role === 'ai') {
+                const formattedContent = content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                messageDiv.innerHTML = `<span class="ai-avatar">AI</span>${formattedContent}`;
+            } else {
+                messageDiv.textContent = content;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 无人机仿真控制
+        function takeoff() {
+            drone.style.top = '30%';
+            addMessage('ai', '🚁 **无人机起飞！**\n\n💡 起飞后注意观察周围环境，保持安全高度。建议起飞后先悬停检查状态。');
+        }
+
+        function planRoute() {
+            drone.style.transition = 'all 4s ease-in-out';
+            drone.style.left = '80%';
+            setTimeout(() => { drone.style.left = '20%'; }, 2000);
+            addMessage('ai', '📐 **航线规划执行中...**\n\n🎯 正在规划最优作业路径。考虑因素：地形、障碍物、电池续航、作业效率。');
+        }
+
+        function spray() {
+            addMessage('ai', '💧 **开始模拟喷洒作业！**\n\n🌱 当前参数：高度2.5m，速度3.5m/s，雾滴粒径150μm。注意观察雾滴覆盖均匀性。');
+        }
+
+        function land() {
+            drone.style.top = '50%';
+            drone.style.left = '50%';
+            drone.style.transition = 'all 2s ease';
+            addMessage('ai', '🛬 **无人机安全降落！**\n\n✅ 本次实训完成。建议检查：电池电量、喷头堵塞、机身清洁。做好飞行记录！');
+        }
+
+        // 回车发送
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // 页面加载初始化
+        window.onload = function() {
+            userInput.focus();
+            
+            setTimeout(() => {
+                addMessage('ai', `🎓 **教学提示**：
+
+欢迎使用"智仿星伴"AI实训系统！本系统展示：
+
+🤖 **AI智能学伴**：专业问题实时解答
+🎯 **虚拟仿真**：安全的环境练习操作
+📊 **进度追踪**：可视化学习成果
+💡 **情境化学习**：真实农业场景模拟
+
+点击左侧模块开始您的无人机实训之旅！`);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
